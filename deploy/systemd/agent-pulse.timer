@@ -1,0 +1,10 @@
+[Unit]
+Description=Agentic trading kit: pulse every 5 min in market hours, hourly otherwise
+
+[Timer]
+OnCalendar=Mon..Fri 09..15:00/5 America/New_York
+OnCalendar=Mon..Fri 16:00,05 America/New_York
+OnCalendar=*-*-* *:30 America/New_York
+
+[Install]
+WantedBy=timers.target

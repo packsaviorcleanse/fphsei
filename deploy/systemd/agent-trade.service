@@ -1,0 +1,12 @@
+[Unit]
+Description=Agentic trading kit: daily run: plan + orders (approve in the Robinhood app)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python __DIR__/app/run.py
+UMask=0077
+TimeoutStartSec=1800

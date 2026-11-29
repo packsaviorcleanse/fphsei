@@ -1,0 +1,7 @@
+mcp==2.3.0
+yfinance>=0.2.40
+pandas>=2.2
+numpy>=1.26
+holidays>=0.50
+uvicorn>=0.30
+starlette>=0.37

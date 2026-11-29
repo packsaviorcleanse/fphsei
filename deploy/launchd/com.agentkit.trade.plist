@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Mac scheduling example. Replace /PATH/TO/KIT. Times are your Mac's local time:
+     9:40 here assumes US Eastern; adjust Hour if you're elsewhere. The Mac must be awake.
+     Load: cp this to ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.agentkit.trade.plist
+     Make copies for scan (Hour 16, Minute 45, argument "scan") and pulse (StartInterval 300, argument "pulse"). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.agentkit.trade</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/PATH/TO/KIT/run_local.sh</string>
+    <string>trade</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>40</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>40</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>40</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>40</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>40</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/PATH/TO/KIT/state/trade.log</string>
+  <key>StandardErrorPath</key><string>/PATH/TO/KIT/state/trade.log</string>
+</dict>
+</plist>

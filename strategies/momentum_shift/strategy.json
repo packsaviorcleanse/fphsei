@@ -1,0 +1,17 @@
+{
+  "name": "Momentum Shift",
+  "tagline": "Daily ETF momentum with an 8% trailing exit. The example strategy that ships with the kit.",
+  "trailing_stop": 0.08,
+  "limits": {"max_position_weight": 0.45, "max_holdings": 2},
+  "names": {"SPY": "S&P 500", "QQQ": "Nasdaq 100", "IWM": "Russell 2000", "EFA": "Developed intl", "EEM": "Emerging mkts",
+            "IEF": "7-10y Treasury", "TLT": "20y+ Treasury", "GLD": "Gold", "VNQ": "Real estate"},
+  "rules": [
+    {"label": "Universe", "title": "9 ETFs, every major asset class", "text": "SPY, QQQ, IWM, EFA, EEM, IEF, TLT, GLD, VNQ. US, international, emerging, bonds, gold, real estate."},
+    {"label": "Filter", "title": "Only what's trending", "text": "12-month total return above zero and price above its 200-day average."},
+    {"label": "Pick", "title": "Ride the top two", "text": "Buy the two strongest by 12-month return, 45% of the account each, settled cash only. No margin."},
+    {"label": "Protect", "title": "8% trailing exit", "text": "Sell when a holding closes 8% under its best close since entry, or loses its trend."},
+    {"label": "Rotate", "title": "Stay in the top three", "text": "Hold while it ranks top three. Drops out after at least 5 sessions, then a 5-session cooldown."},
+    {"label": "You approve", "title": "Every order hits your phone", "text": "Scans after each close. At 9:40 ET the agent sends orders through Robinhood's agent connection. You tap approve."}
+  ],
+  "disclosure": "Backtest 2023-2025 ($500 start, after slippage): $743.66 (+48.7%), max drawdown -10.0%, 37 trades. The S&P 500 total return turned $500 into $930.57 over the same period: this strategy trailed the index with far smaller drawdowns. Backtests are hypothetical; gaps can blow through the 8% trail. Not financial advice."
+}

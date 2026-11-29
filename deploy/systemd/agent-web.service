@@ -1,0 +1,14 @@
+[Unit]
+Description=Agentic trading kit: dashboard + Robinhood connect
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/uvicorn --app-dir __DIR__/app web:app --host 127.0.0.1 --port 8780 --no-access-log
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

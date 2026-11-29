@@ -1,0 +1,358 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Trading Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0e0f11;--card2:#16181b;--line:#1f2226;--text:#fff;--mute:#8a8f98;--faint:#4a4f57;
+  --up:#00c805;--up-soft:rgba(0,200,5,.12);--down:#ff5000;--down-soft:rgba(255,80,0,.12);--bench:#8a8f98;--accent:var(--up)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#fff;--card:#fff;--card2:#f5f6f7;--line:#e8eaed;--text:#000;--mute:#6b7178;--faint:#c4c8cd;--up:#00a804;--up-soft:rgba(0,168,4,.1);--down:#e64800;--down-soft:rgba(230,72,0,.1);--bench:#9aa0a6}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body.dn{--accent:var(--down);--accent-soft:var(--down-soft)}body{--accent-soft:var(--up-soft)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+.num{font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.small{font-size:13px}.up{color:var(--up)}.down{color:var(--down)}
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--up);display:grid;place-items:center}
+.mark svg{width:18px;height:18px}
+.live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--card2);font-size:13px;font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 var(--up);animation:ping 2s infinite}
+.live.off i{background:var(--down);animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,200,5,.6)}70%{box-shadow:0 0 0 10px rgba(0,200,5,0)}100%{box-shadow:0 0 0 0 rgba(0,200,5,0)}}
+.topr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:600;font-size:14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);padding:9px 16px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--mute)}button.solid{background:var(--accent);border-color:var(--accent);color:#000}
+button:disabled{opacity:.45;cursor:default}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+/* hero */
+.label{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.big{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+@media (max-width:600px){.big{font-size:40px}}
+.delta{font-size:15px;font-weight:600;margin-top:8px;min-height:22px}
+.chartbox{position:relative;height:300px;margin:18px 0 6px;touch-action:pan-y}
+.chartbox svg{width:100%;height:100%;display:block;overflow:visible}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap}
+.tab{border:0;min-height:34px;padding:6px 12px;border-radius:8px;color:var(--mute);font-size:13px;font-weight:700;letter-spacing:.02em}
+.tab.on{color:var(--accent);background:var(--accent-soft)}
+.tab:hover{color:var(--text)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:14px;height:2px;border-radius:2px;display:inline-block}
+.tip{position:absolute;top:-4px;transform:translateX(-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:none;font-weight:600}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+/* sections */
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:40px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card2);border-radius:14px;padding:14px 16px}
+.stat .k{font-size:12px;color:var(--mute);font-weight:600}.stat .v{font-size:22px;font-weight:700;margin-top:4px;letter-spacing:-.01em}
+.stat .s{font-size:12px;margin-top:2px}
+/* side panel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:16px}
+@media (max-width:980px){.panel{position:static}}
+.panel h3{font-size:16px;margin:0 0 4px}
+.move{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.move:last-child{border-bottom:0}
+.badge{font-size:11px;font-weight:800;padding:5px 8px;border-radius:6px;letter-spacing:.04em;min-width:44px;text-align:center}
+.badge.buy{background:var(--up-soft);color:var(--up)}.badge.sell{background:var(--down-soft);color:var(--down)}.badge.skip,.badge.hold{background:var(--card2);color:var(--mute)}
+.move .t{flex:1;min-width:0}.move .t b{font-size:15px}.move .t div{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.move .amt{font-weight:700;font-size:15px}
+.cta{margin-top:14px;padding:12px;border-radius:12px;background:var(--card2);font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.cta svg{flex:none}
+/* positions */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.pc .h{display:flex;justify-content:space-between;align-items:baseline}
+.pc .sym{font-size:18px;font-weight:800}.pc .px{font-weight:700}
+.pc svg{width:100%;height:64px;display:block;margin:10px 0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}.kv span{color:var(--mute)}.kv b{text-align:right;font-weight:600}
+.trail{margin-top:12px}.trail .bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.trail .bar i{display:block;height:100%;background:var(--up);border-radius:3px}
+.trail .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--mute);font-size:14px}
+/* scan list */
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.li{display:grid;grid-template-columns:34px 64px 1fr 110px 90px 84px;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+@media (max-width:700px){.li{grid-template-columns:28px 54px 1fr 70px 72px}.li .mbar{display:none}}
+.li.lead{background:linear-gradient(90deg,var(--up-soft),transparent 60%)}
+.rk{font-weight:800;color:var(--mute);font-size:13px;text-align:center}.li.lead .rk{color:var(--up)}
+.li .sym{font-weight:800}.li .sym div{font-size:11px;color:var(--mute);font-weight:500}
+.li svg{width:100%;height:34px;display:block}
+.mbar{height:8px;background:var(--card2);border-radius:4px;position:relative;overflow:hidden}.mbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;text-align:center;white-space:nowrap}
+.chip.ok{background:var(--up-soft);color:var(--up)}.chip.no{background:var(--card2);color:var(--mute)}.chip.held{background:var(--up);color:#000}
+.pill{font-weight:700;font-size:13px;padding:6px 8px;border-radius:8px;text-align:right}
+/* trades */
+.feed{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tr{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tr:last-child{border-bottom:0}.tr .t{flex:1}.tr .t b{font-size:14px}.tr .t div{font-size:12px;color:var(--mute)}.tr .r{text-align:right;font-weight:700}
+.tr .r div{font-size:12px;font-weight:600}
+.subtabs{display:flex;gap:6px;margin-bottom:10px}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rule b{display:block;font-size:14px;margin-bottom:4px}.rule p{margin:0;font-size:13px;color:var(--mute);line-height:1.5}
+.rule .n{font-size:12px;font-weight:800;color:var(--up);margin-bottom:8px}
+/* connect */
+.connect{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:28px}
+.connect ol{padding-left:20px;color:var(--mute);line-height:1.7}
+input{width:100%;font:13px ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:10px 0}
+.err{color:var(--down);font-size:14px;min-height:18px;margin-top:6px}
+.hidden{display:none!important}
+footer{margin-top:48px;font-size:12px;color:var(--mute);line-height:1.6;border-top:1px solid var(--line);padding-top:18px}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><span id="brandName">Agentic Trading Kit</span></div>
+    <div class="topr">
+      <span class="live" id="liveBadge"><i></i><span id="liveText">Agent live</span></span>
+      <span class="mute small" id="acctTag"></span>
+      <button id="killBtn" class="hidden"></button>
+    </div>
+  </header>
+
+  <section class="connect hidden" id="connectBox">
+    <div style="font-size:22px;font-weight:700;margin-bottom:6px">Connect your Robinhood agent account</div>
+    <div class="mute">Robinhood handles sign-in, verification and consent. Your password never touches this app.</div>
+    <ol>
+      <li>Tap <b style="color:var(--text)">Connect Robinhood</b>. Robinhood opens in a new tab.</li>
+      <li>Sign in, finish the agent account setup and verification, then tap <b style="color:var(--text)">Allow</b>.</li>
+      <li>You'll land on a page that won't load (it starts with <code>http://localhost</code>). Copy its address and paste it here.</li>
+    </ol>
+    <button class="solid" id="start">Connect Robinhood</button>
+    <div id="pasteBox" class="hidden">
+      <input id="pasted" placeholder="http://localhost:8765/callback?code=…&state=…" autocomplete="off" spellcheck="false">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="solid" id="finish">Finish connecting</button><button id="reopen">Reopen</button></div>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <div class="grid">
+    <main>
+      <div class="label" id="heroLabel">Investing</div>
+      <div class="big num" id="hero">$—</div>
+      <div class="delta num" id="delta"></div>
+      <div class="chartbox" id="chart"></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="legend" id="legend"></div>
+      <div class="note" id="chartNote"></div>
+
+      <div class="stats" id="stats"></div>
+
+      <h2>Positions</h2>
+      <div id="positions" class="cards"></div>
+
+      <h2>Today's scan</h2>
+      <div class="mute small" style="margin:-6px 0 12px" id="scanMeta"></div>
+      <div class="list" id="scan"></div>
+
+      <h2>Trades</h2>
+      <div class="subtabs" id="tradeTabs"></div>
+      <div class="feed" id="trades"></div>
+
+      <h2>How the agent decides</h2>
+      <div class="rules" id="rules"></div>
+
+      <footer id="foot"></footer>
+    </main>
+
+    <aside>
+      <div class="panel">
+        <h3>Agent's next move</h3>
+        <div class="mute small" id="nextMeta"></div>
+        <div id="moves" style="margin-top:6px"></div>
+        <div class="cta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span id="ctaText">Orders arrive in the Robinhood app for your approval.</span></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button id="scanBtn">Refresh scan</button><button id="reconnect">Reconnect</button></div>
+        <div class="mute small" style="margin-top:14px" id="lastRun"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=(x,d=2)=>x==null||isNaN(x)?'—':(x<0?'-':'')+'$'+Math.abs(+x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(x,d=2)=>x==null||isNaN(x)?'—':(x>=0?'+':'-')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=2)=>x==null||isNaN(x)?'—':(x>=0?'+':'')+(x*100).toFixed(d)+'%';
+const cls=x=>x==null?'':x>=0?'up':'down';
+let NAMES={},META={};
+const REASON={enter_top_two_eligible:'Top-two momentum, above 200-day',trend_or_positive_momentum_failed:'Lost its trend',trailing_close_exit:'Hit the 8% trailing stop',
+  rank_below_retention_band:'Fell out of the top three',hold_trend_and_rank:'Still trending, still top three',cooldown:'5-session cooldown',insufficient_settled_cash_or_allocation:'Waiting on settled cash'};
+const why=r=>REASON[r]||r;
+let S={},SER={},range=null,tradeTab='live';
+function nextRun(){const et=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));const d=new Date(et);
+  if(et.getHours()*60+et.getMinutes()>=580||d.getDay()===0||d.getDay()===6){do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6)}
+  const same=d.toDateString()===et.toDateString();return (same?'today':d.toLocaleDateString([], {weekday:'long'}))+' 9:40 ET'}
+
+/* ---------- line chart with Robinhood-style scrubbing ---------- */
+function lineChart(el,{dates,series,onScrub,onLeave}){
+  const W=el.clientWidth||800,H=el.clientHeight||300,pad={t:24,b:8,l:0,r:0};
+  const all=series.flatMap(s=>s.values).filter(v=>v!=null);
+  if(!all.length||dates.length<2){el.innerHTML='';return}
+  let lo=Math.min(...all),hi=Math.max(...all);const sp=(hi-lo)||Math.abs(hi)*.01||1;lo-=sp*.08;hi+=sp*.08;
+  const x=i=>pad.l+(W-pad.l-pad.r)*i/(dates.length-1),y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  const path=v=>v.map((p,i)=>p==null?'':`${i&&v[i-1]!=null?'L':'M'}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join('');
+  const base=series[0].baseline;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  if(base!=null)svg+=`<line x1="0" x2="${W}" y1="${y(base)}" y2="${y(base)}" stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 4"/>`;
+  [...series].reverse().forEach(s=>{svg+=`<path class="${s.dash?'':'draw'}" d="${path(s.values)}" fill="none" stroke="${s.color}" stroke-width="${s.dash?1.25:2}" ${s.dash?'opacity=".55"':''} stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`});
+  svg+=`<line id="xh" y1="0" y2="${H}" stroke="var(--mute)" stroke-width="1" opacity="0"/>`;
+  series.forEach((s,k)=>{svg+=`<circle id="xd${k}" r="5" fill="${s.color}" stroke="var(--bg)" stroke-width="2" opacity="0"/>`});
+  svg+=`</svg><div class="tip num" id="xt"></div>`;
+  el.innerHTML=svg;
+  const p=el.querySelector('path.draw');if(p){const L=p.getTotalLength();p.style.setProperty('--len',L)}
+  const sv=el.querySelector('svg'),xh=el.querySelector('#xh'),xt=el.querySelector('#xt');
+  const move=e=>{const r=sv.getBoundingClientRect();const fx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width;
+    const i=Math.max(0,Math.min(dates.length-1,Math.round(fx*(dates.length-1))));const X=x(i);
+    xh.setAttribute('x1',X);xh.setAttribute('x2',X);xh.setAttribute('opacity',.6);
+    series.forEach((s,k)=>{const d=el.querySelector('#xd'+k);if(s.values[i]==null){d.setAttribute('opacity',0);return}d.setAttribute('cx',X);d.setAttribute('cy',y(s.values[i]));d.setAttribute('opacity',1)});
+    xt.style.left=(X/W*100)+'%';xt.textContent=dates[i];onScrub&&onScrub(i)};
+  const leave=()=>{xh.setAttribute('opacity',0);series.forEach((s,k)=>el.querySelector('#xd'+k).setAttribute('opacity',0));xt.textContent='';onLeave&&onLeave()};
+  sv.addEventListener('pointermove',move);sv.addEventListener('touchmove',move,{passive:true});sv.addEventListener('pointerleave',leave);sv.addEventListener('touchend',leave);
+}
+function spark(values,{color,marker,height=64}={}){
+  const v=values.filter(x=>x!=null);if(v.length<2)return'';
+  const W=300,H=height,lo=Math.min(...v),hi=Math.max(...v),sp=hi-lo||1;
+  const x=i=>W*i/(values.length-1),y=p=>3+(H-6)*(1-(p-lo)/sp);
+  const d=values.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join('');
+  let m='';if(marker!=null&&values[marker]!=null)m=`<circle cx="${x(marker)}" cy="${y(values[marker])}" r="4" fill="${color}" stroke="var(--card)" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>${m}</svg>`;
+}
+let countFrom=0;
+function setHero(v,animate){const el=$('hero');if(!animate){el.textContent=usd(v);return}
+  const a=countFrom,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=usd(a+(v-a)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);countFrom=v}
+function setDelta(d,p,label){$('delta').innerHTML=d==null?'':`<span class="${cls(d)}">${sgn(d)} (${pct(p)})</span> <span class="mute">${esc(label)}</span>`;document.body.classList.toggle('dn',d!=null&&d<0)}
+
+/* ---------- hero chart ---------- */
+function liveSeries(){const e=SER.equity||[];return e.map(r=>({t:new Date(r.t),v:r.v}))}
+function ranges(){const live=liveSeries();const r=[];
+  if(live.length>=2){r.push(['1D',1],['1W',7],['1M',31],['ALL',null])}
+  if(SER.backtest)r.push(['BACKTEST','bt']);return r}
+function drawHero(first){
+  const rs=ranges();if(!rs.length){$('chart').innerHTML='';return}
+  if(!range||!rs.some(r=>r[0]===range))range=liveSeries().length<36&&SER.backtest?'BACKTEST':rs[0][0];
+  $('tabs').innerHTML=rs.map(([k])=>`<button class="tab ${k===range?'on':''}" data-r="${k}">${k}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{range=b.dataset.r;drawHero(true)});
+  const cur=S.pulse?.total_value??+(S.scan?.total_value||0);
+  if(range==='BACKTEST'){const bt=SER.backtest;const s0=bt.strategy[0],sN=bt.strategy.at(-1);
+    $('heroLabel').textContent=bt.label||'Strategy backtest';const yrs=((new Date(bt.dates.at(-1))-new Date(bt.dates[0]))/31557600000).toFixed(0),span=`over ${yrs} year${yrs==='1'?'':'s'}, from ${usd(s0,0)}`;
+    const show=i=>{setHero(bt.strategy[i]);setDelta(bt.strategy[i]-s0,bt.strategy[i]/s0-1,bt.dates[i]+' · S&P 500: '+usd(bt.benchmark[i]))};
+    setHero(sN,first);setDelta(sN-s0,sN/s0-1,span);
+    lineChart($('chart'),{dates:bt.dates,series:[{values:bt.strategy,color:'var(--up)',baseline:s0},{values:bt.benchmark,color:'var(--bench)',dash:true}],
+      onScrub:show,onLeave:()=>{setHero(sN);setDelta(sN-s0,sN/s0-1,span)}});
+    $('legend').innerHTML=`<span><i class="sw" style="background:var(--up)"></i>${esc(META.name||'Strategy')} ${usd(sN)}</span>`+(bt.benchmark?`<span><i class="sw" style="background:var(--bench);opacity:.55"></i>${esc(bt.benchmark_label||'Benchmark')} ${usd(bt.benchmark.at(-1))}</span>`:'');
+    $('chartNote').textContent=bt.note||'Hypothetical backtest. Past results do not predict future returns.';
+    document.body.classList.toggle('dn',sN<s0);return}
+  $('heroLabel').textContent='Investing';
+  const days=rs.find(r=>r[0]===range)[1];let pts=liveSeries();
+  if(days){const cut=Date.now()-days*864e5;const f=pts.filter(p=>p.t>=cut);pts=f.length>=2?f:pts.slice(-2)}
+  const v0=pts[0].v,lab={'1D':'Today','1W':'Past week','1M':'Past month','ALL':'Since the agent went live'}[range];
+  const fmt=t=>days===1?t.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):t.toLocaleDateString([], {month:'short',day:'numeric'})+(days<=7?' '+t.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'');
+  setHero(cur,first);setDelta(cur-v0,cur/v0-1,lab);
+  lineChart($('chart'),{dates:pts.map(p=>fmt(p.t)),series:[{values:pts.map(p=>p.v),color:'var(--accent)',baseline:v0}],
+    onScrub:i=>{setHero(pts[i].v);setDelta(pts[i].v-v0,pts[i].v/v0-1,fmt(pts[i].t))},onLeave:()=>{setHero(cur);setDelta(cur-v0,cur/v0-1,lab)}});
+  $('legend').innerHTML='';$('chartNote').textContent=pts.length<20?'Live account history builds every 5 minutes while the market is open.':'';
+}
+
+/* ---------- panels ---------- */
+function render(first){
+  const c=S.connection||{},connected=c.status==='connected';
+  $('connectBox').classList.toggle('hidden',connected);
+  $('liveBadge').classList.toggle('off',!connected||S.killed);
+  $('liveText').textContent=!connected?({needs_reauth:'Reconnect required',awaiting_consent:'Waiting for Robinhood'}[c.status]||'Not connected'):S.killed?'Paused':'Agent live';
+  $('acctTag').textContent=connected?`${c.nickname||'Agent'} ••${c.last4}${S.account?.human_must_approve_trades?' · approvals on':''}`:'';
+  $('killBtn').classList.toggle('hidden',!connected);$('killBtn').textContent=S.killed?'Resume agent':'Pause agent';$('killBtn').dataset.on=S.killed?'0':'1';
+  if(c.status==='connect_failed'&&c.error)$('err').textContent=c.error;
+
+  const sc=S.scan,pu=S.pulse,st=S.strategy_state||{};
+  const pos=pu?.positions||[];const unreal=pos.reduce((a,p)=>a+(p.unrealized||0),0);
+  const closed=st.closed||[];const realized=closed.reduce((a,t)=>a+t.pnl,0);const wins=closed.filter(t=>t.pnl>0).length;
+  const bt=SER.backtest;const btw=bt?bt.trades.filter(t=>t.pnl>0).length/bt.trades.length:null;
+  const stats=[
+    ['Buying power',usd(sc?.settled_cash),'settled cash'],
+    ['Open P/L',sgn(unreal),pos.length?`${pos.length} position${pos.length>1?'s':''}`:'no positions',unreal],
+    ['Closed P/L',closed.length?sgn(realized):'$0.00',closed.length?`${closed.length} trade${closed.length>1?'s':''}`:'no closed trades yet',closed.length?realized:null],
+    ['Win rate',closed.length?Math.round(wins/closed.length*100)+'%':btw?Math.round(btw*100)+'%':'—',closed.length?'live':bt?`backtest · ${bt.trades.length} trades`:'']];
+  $('stats').innerHTML=stats.map(([k,v,s,n])=>`<div class="stat"><div class="k">${k}</div><div class="v num ${n!=null?cls(n):''}">${v}</div><div class="s mute">${esc(s)}</div></div>`).join('');
+
+  /* positions */
+  const P=SER.prices;const H=st.holdings||{};
+  const syms=[...new Set([...Object.keys(H),...pos.map(p=>p.symbol)])];
+  $('positions').innerHTML=syms.length?syms.map(s=>{const h=H[s]||{},p=pos.find(x=>x.symbol===s)||{},q=pu?.quotes?.[s]||{},d=sc?.diagnostics?.[s]||{};
+    const last=p.last??q.last,qty=p.quantity??h.quantity,val=p.value??(qty&&last?qty*last:null),u=p.unrealized??(qty&&last&&h.entry_fill?(last-h.entry_fill)*qty:null),up=u!=null?u/((h.entry_fill||p.avg_cost)*qty):null;
+    const ser=P?.series?.[s]?.slice(-130)||[],dates=P?.dates?.slice(-130)||[];const mk=h.entry_date?dates.findIndex(x=>x>=h.entry_date):-1;
+    const ts=META.trailing_stop,peak=d.peak,trail=peak&&ts?peak*(1-ts):null,room=d.adj_close&&trail?d.adj_close/trail-1:null,used=room!=null?Math.max(0,Math.min(1,1-room/(1/(1-ts)-1))):0;
+    return `<div class="pc"><div class="h"><div><div class="sym">${s}</div><div class="mute small">${esc(NAMES[s]||'')}</div></div><div style="text-align:right"><div class="px num">${usd(last)}</div><div class="small num ${cls(q.change)}">${pct(q.change)} today</div></div></div>
+      ${spark(ser,{color:(ser.at(-1)>=ser[0])?'var(--up)':'var(--down)',marker:mk>=0?mk:null})}
+      <div class="kv num"><span>Shares</span><b>${qty!=null?(+qty).toFixed(4):'—'}</b><span>Market value</span><b>${usd(val)}</b><span>Avg cost</span><b>${usd(h.entry_fill??p.avg_cost)}</b><span>Total return</span><b class="${cls(u)}">${u!=null?sgn(u)+' ('+pct(up)+')':'—'}</b><span>Entered</span><b>${esc(h.entry_date||'—')}</b></div>
+      ${trail?`<div class="trail"><div class="bar"><i style="width:${(100-used*100).toFixed(0)}%;background:${room<.03?'var(--down)':'var(--up)'}"></i></div><div class="lab"><span>Trailing stop ${usd(trail)}</span><span class="num">${pct(room,1)} room</span></div></div>`:''}</div>`}).join('')
+    :`<div class="empty">No positions yet. The agent is in cash and waiting for its next entry${sc?.planned?.some(o=>o.side==='buy')?': '+sc.planned.filter(o=>o.side==='buy').map(o=>o.symbol).join(' + ')+' at the next 9:40 ET run.':'.'}</div>`;
+
+  /* scan */
+  if(sc&&sc.result==='ok'){
+    $('scanMeta').textContent=`Ranked on the ${new Date(sc.signal_date+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})} close · refreshes after every close`;
+    const D=Object.entries(sc.diagnostics).sort((a,b)=>(a[1].rank??99)-(b[1].rank??99)||b[1].momentum-a[1].momentum);
+    const mx=Math.max(...D.map(([,v])=>Math.abs(v.momentum)),.05);
+    $('scan').innerHTML=D.map(([s,v])=>{const ser=P?.series?.[s]?.slice(-130)||[];const q=pu?.quotes?.[s]||{};const held=s in H;
+      const top=v.rank&&v.rank<=(META.limits?.max_holdings||2);const w=Math.abs(v.momentum)/mx*50;
+      const chip=held?'<span class="chip held">HOLDING</span>':v.eligible?`<span class="chip ok">${top?'TOP PICK':'ELIGIBLE'}</span>`:`<span class="chip no">${v.adj_close>v.sma200?'NEG 12-MO':'BELOW 200D'}</span>`;
+      return `<div class="li ${top?'lead':''}"><div class="rk">${v.rank??'·'}</div><div class="sym">${s}<div>${esc(NAMES[s])}</div></div>${spark(ser,{color:v.momentum>=0?'var(--up)':'var(--down)',height:34})}
+        <div class="mbar" title="12-month return"><i style="left:${v.momentum>=0?50:50-w}%;width:${w}%;background:${v.momentum>=0?'var(--up)':'var(--down)'}"></i></div>
+        <div class="pill num ${cls(v.momentum)}">${pct(v.momentum,1)}<div class="small mute" style="font-weight:500">12-mo</div></div>${chip}</div>`}).join('');
+  }else $('scan').innerHTML=`<div class="tr mute">${esc(sc?.result||'Scan runs after each close.')}</div>`;
+
+  /* next move */
+  const mv=(sc?.planned||[]).map(o=>`<div class="move"><span class="badge ${o.side}">${o.side.toUpperCase()}</span><div class="t"><b>${o.symbol}</b><div>${esc(why(o.reason))}</div></div><div class="amt num">${o.dollar_amount?usd(+o.dollar_amount):'All shares'}</div></div>`)
+    .concat((sc?.holds||[]).map(o=>`<div class="move"><span class="badge hold">HOLD</span><div class="t"><b>${o.symbol}</b><div>${esc(why(o.reason))}</div></div></div>`))
+    .concat((sc?.skips||[]).map(o=>`<div class="move"><span class="badge skip">WAIT</span><div class="t"><b>${o.symbol}</b><div>${esc(why(o.reason))}</div></div></div>`));
+  $('moves').innerHTML=mv.length?mv.join(''):'<div class="move mute">No changes. Holding steady.</div>';
+  $('nextMeta').textContent=sc?.signal_date?`Next run ${nextRun()} · from the ${new Date(sc.signal_date+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'})} close`:'';
+  const lr=S.last_run;$('lastRun').innerHTML=lr?`Last run ${new Date(lr.ran_at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}: ${esc(lr.result)}`:'First live run: next weekday 9:40 ET.';
+  $('scanBtn').disabled=S.scan_running;$('scanBtn').textContent=S.scan_running?'Scanning…':'Refresh scan';
+
+  /* trades */
+  const live=S.history||[];
+  const tabs=[['live',`Agent orders (${live.length})`],['closed',`Closed (${closed.length})`],['bt',`Backtest (${bt?bt.trades.length:0})`]];
+  $('tradeTabs').innerHTML=tabs.map(([k,l])=>`<button class="tab ${k===tradeTab?'on':''}" data-t="${k}">${l}</button>`).join('');
+  $('tradeTabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tradeTab=b.dataset.t;render()});
+  let rows=[];
+  if(tradeTab==='live')rows=live.map(o=>`<div class="tr"><span class="badge ${o.side}">${o.side.toUpperCase()}</span><div class="t"><b>${esc(o.symbol)}</b><div>${new Date(o.last_transaction_at||o.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${esc(o.state)}</div></div><div class="r num">${o.dollar_amount?usd(+o.dollar_amount):(+o.cumulative_quantity||+o.quantity).toFixed(4)+' sh'}<div class="mute">${o.average_price?'@ '+usd(+o.average_price):''}</div></div></div>`);
+  if(tradeTab==='closed')rows=[...closed].reverse().map(t=>`<div class="tr"><span class="badge ${t.pnl>=0?'buy':'sell'}">${t.pnl>=0?'WIN':'LOSS'}</span><div class="t"><b>${t.symbol}</b><div>${t.entry_date} → ${t.exit_date}</div></div><div class="r num ${cls(t.pnl)}">${sgn(t.pnl)}<div>${pct(t.pnl_pct)}</div></div></div>`);
+  if(tradeTab==='bt'&&bt)rows=[...bt.trades].reverse().map(t=>`<div class="tr"><span class="badge ${t.pnl>=0?'buy':'sell'}">${t.pnl>=0?'WIN':'LOSS'}</span><div class="t"><b>${t.symbol}</b><div>${t.entry} → ${t.exit} · ${t.days} sessions</div></div><div class="r num ${cls(t.pnl)}">${sgn(t.pnl)}<div>${pct(t.pnl_pct)}</div></div></div>`);
+  $('trades').innerHTML=rows.length?rows.join(''):`<div class="tr mute">${tradeTab==='live'?'No agent orders yet. The first ones go out at the next 9:40 ET run.':'No closed trades yet.'}</div>`;
+}
+
+async function api(p,body){const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j}
+async function refresh(first){S=await api('/api/status');render(first);if(first)drawHero(true)}
+function renderMeta(){META=SER.meta||{};NAMES=META.names||{};document.title=META.name||'Agentic Trading Kit';$('brandName').textContent=META.name||'Agentic Trading Kit';
+  $('rules').innerHTML=(META.rules||[]).map((r,i)=>`<div class="rule"><div class="n">${String(i+1).padStart(2,'0')} · ${esc((r.label||'').toUpperCase())}</div><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('');
+  $('foot').textContent=META.disclosure||'Not financial advice.'}
+async function refreshSeries(first){SER=await api('/api/series');renderMeta();drawHero(first);render()}
+async function start(){$('err').textContent='';$('start').disabled=true;
+  try{const j=await api('/api/connect/start',{});window.open(j.url,'_blank','noopener');$('pasteBox').classList.remove('hidden')}
+  catch(e){$('err').textContent=e.message}finally{$('start').disabled=false;refresh()}}
+$('start').onclick=start;$('reopen').onclick=start;
+$('reconnect').onclick=()=>{$('connectBox').classList.remove('hidden');start()};
+$('finish').onclick=async()=>{$('err').textContent='';$('finish').disabled=true;$('finish').textContent='Connecting…';
+  try{await api('/api/connect/finish',{url:$('pasted').value});$('pasted').value='';$('pasteBox').classList.add('hidden')}
+  catch(e){$('err').textContent=e.message}finally{$('finish').disabled=false;$('finish').textContent='Finish connecting';refresh()}};
+$('killBtn').onclick=async()=>{await api('/api/kill',{on:$('killBtn').dataset.on==='1'});refresh()};
+$('scanBtn').onclick=async()=>{$('scanBtn').disabled=true;await api('/api/scan',{});setTimeout(refresh,1500)};
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>drawHero(false),150)});
+(async()=>{await refresh(false);await refreshSeries(true)})();
+setInterval(refresh,10000);setInterval(()=>refreshSeries(false),60000);
+</script>
+</body>
+</html>

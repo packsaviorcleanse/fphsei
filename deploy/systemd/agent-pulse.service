@@ -1,0 +1,12 @@
+[Unit]
+Description=Agentic trading kit: live snapshot for the dashboard (read-only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python __DIR__/app/run.py --pulse
+UMask=0077
+TimeoutStartSec=120

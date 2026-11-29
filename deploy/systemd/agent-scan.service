@@ -1,0 +1,12 @@
+[Unit]
+Description=Agentic trading kit: after-close scan (read-only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python __DIR__/app/run.py --scan
+UMask=0077
+TimeoutStartSec=900

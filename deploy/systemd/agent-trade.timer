@@ -1,0 +1,9 @@
+[Unit]
+Description=Agentic trading kit: weekdays 09:40 ET, 10:30 ET retry
+
+[Timer]
+OnCalendar=Mon..Fri 09:40 America/New_York
+OnCalendar=Mon..Fri 10:30 America/New_York
+
+[Install]
+WantedBy=timers.target
